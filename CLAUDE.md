@@ -264,6 +264,14 @@ kullanılan kurum sayısı 12 → 13 (EFPP ilk kez).
 | 19 | **Tavistock and Portman** | Köken (Freud → Anna Freud, Klein, Winnicott, Bowlby) ve aktarım. "En az bir yıl" (karar 4), "Is it effective?" bölümü (karar 2-3) ve çiftlerle çalışma (hizmet yok) **kullanılmadı** |
 | 16 | **EFPP** | Ana sayfadaki *What is Psychoanalytic Psychotherapy?* tanımı (iç dünya). "Alleviate emotional suffering" sonuç cümlesi kullanılmadı |
 
+**2026-12-10 eki — ergenlikte davranış değişiklikleri yazısı (`/blog/ergenlikte-davranis-degisiklikleri.html`, yalnız TR):**
+kullanılan kurum sayısı değişmedi (APA ve AACAP zaten listede kullanılıyordu).
+
+| # | Kurum | Nerede |
+|---|---|---|
+| 1 | **APA** | `topics/teens` — ergenlik tanımı (puberteyle başlama, beyin gelişiminin yirmili yaşlara uzanması, akran odağı, bağımsızlık arayışı) |
+| 23 | **AACAP** | *Facts for Families* No. 57 ve 58 (olağan ergen gelişimi) ve No. 24 (*When to Seek Help* — ergen uyarı işaretleri, ilk adım olarak gençle konuşma). No. 24'teki "6 aydan uzun" ölçütü küçük çocuklara ait olduğu için **kullanılmadı** |
+
 ## 5 · Yıllık bakım
 
 Bağlantı listesi **yılda bir** kontrol edilir; kurum adları ve adresleri değişiyor
