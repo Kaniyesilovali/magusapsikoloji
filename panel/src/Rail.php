@@ -119,6 +119,51 @@ final class Rail
         ];
     }
 
+    /**
+     * Haftalık cetvelin her gününe izin zeminlerini ekler (bkz.
+     * Scheduling::timeOffByDay). İzin pencereyi genişletmez — tüm gün tatil
+     * haftayı 24 saatlik bir şeride çevirirdi; pencereye kırpılarak çizilir.
+     *
+     * @param  array<string, list<array<string, mixed>>> $timeOffByDay
+     */
+    public static function withTimeOff(array $rail, array $timeOffByDay): array
+    {
+        foreach ($rail['days'] as $key => $day) {
+            $rail['days'][$key]['off'] = self::offBands($timeOffByDay[$key] ?? [], $rail['startHour'], $rail['hours']);
+        }
+        return $rail;
+    }
+
+    /**
+     * Bir günün izinlerini cetvel sınıflarına çevirir. Aynı gün birden çok
+     * terapist izinliyse zeminler yan yana şeritlere bölünür.
+     *
+     * @param  list<array<string, mixed>> $entries
+     * @return list<array<string, mixed>>
+     */
+    public static function offBands(array $entries, int $startHour, int $hours): array
+    {
+        $windowStart = $startHour * 60;
+        $windowEnd   = ($startHour + $hours) * 60;
+
+        $visible = [];
+        foreach ($entries as $entry) {
+            $band = self::band((int) $entry['fromMin'], (int) $entry['toMin'], $windowStart, $windowEnd);
+            if ($band !== null) {
+                $visible[] = $entry + $band;
+            }
+        }
+
+        $lanes = min(self::MAX_LANES, count($visible));
+        foreach ($visible as $i => &$entry) {
+            $entry['lane']  = min($lanes, $i + 1);
+            $entry['lanes'] = $lanes;
+        }
+        unset($entry);
+
+        return $visible;
+    }
+
     // ── Geometri parçaları ──────────────────────────────────────
 
     /** Bir güne düşen randevuları dakikaya çevirip başlangıca göre sıralar. */

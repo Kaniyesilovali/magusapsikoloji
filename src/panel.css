@@ -1396,8 +1396,8 @@ a.rail-slot.is-busy:hover { background: var(--color-accent-dark); border-color: 
    olan izindir. clay burada da tek şeyi söyler — insan kararı gerekiyor. */
 .rail-off {
   position: absolute;
-  left: 0;
-  right: 0;
+  /* Yatay konum .lane-K-N'den gelir; burada left/right verilseydi sınıf
+     sırası yüzünden şeritleri ezerdi. */
   z-index: 2;
   overflow: hidden;
   padding: 0.2rem 0.4rem;
@@ -1408,6 +1408,9 @@ a.rail-slot.is-busy:hover { background: var(--color-accent-dark); border-color: 
   color: var(--color-accent-dark);
 }
 .rail-off-time { display: block; color: var(--color-accent-dark); opacity: 0.75; }
+/* Randevu takviminde izin zemindir: randevular üstünde durur ve tıklanabilir
+   kalır, çünkü izin kaydı engellemez, yalnız uyarır (özel zamanın aksine). */
+.rail-off.is-under { z-index: 0; }
 
 /* ── Ay ızgarası ──────────────────────────────────────────────────────── */
 .cal-month-head,

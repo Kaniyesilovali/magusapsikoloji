@@ -94,7 +94,11 @@ $chip = [
       <?php endif; ?>
 
       <div class="rail-track">
-        <?php if ($rail['slots'] === []): ?>
+        <?php foreach ($rail['off'] as $band): ?>
+          <?php $actor = $user; require dirname(__DIR__) . '/appointments/_off_band.php'; ?>
+        <?php endforeach; ?>
+
+        <?php if ($rail['slots'] === [] && $rail['off'] === []): ?>
           <p class="rail-empty">
             Bugün seans yok.
             <?php if ($canBook): ?>

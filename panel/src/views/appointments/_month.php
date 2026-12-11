@@ -3,7 +3,7 @@ use Panel\Scheduling;
 /** Ay ızgarası — ölçek burada bırakılır. Otuz günü zamana orantılı çizmek
  *  okunmaz olurdu; ay görünümü "hangi gün ne kadar dolu" sorusunu yanıtlar,
  *  "saat 14:00'te boşum" sorusunu değil. Onun yeri hafta görünümü. */
-/** @var array $days @var DateTimeImmutable $monthStart @var string $today */
+/** @var array $days @var array $timeOff @var DateTimeImmutable $monthStart @var string $today @var array $actor */
 
 $monthKey = $monthStart->format('Y-m');
 ?>
@@ -28,6 +28,20 @@ $monthKey = $monthStart->format('Y-m');
                  class="cal-add" aria-label="<?= e(tr_date_label($date, false)) ?> için randevu ekle">+</a>
             <?php endif; ?>
           </div>
+
+          <?php // İzin günün başında durur: o günün saatlerinden önce okunmalı. ?>
+          <?php foreach ($timeOff[$date] ?? [] as $off): ?>
+            <?php
+            $offWho = (int) $off['therapist_id'] === (int) $actor['id'] ? '' : (string) $off['therapist_name'];
+            ?>
+            <span class="cal-item is-off-day"
+                  title="<?= e(implode(' · ', array_filter(['İzin', $off['label'], $offWho, (string) ($off['reason'] ?? '')], 'strlen'))) ?>">
+              <?php if (!$off['allDay']): ?>
+                <span class="cal-item-time num"><?= e($off['label']) ?></span>
+              <?php endif; ?>
+              <span class="cal-item-name">İzin<?= $offWho !== '' ? ' · ' . e($offWho) : '' ?></span>
+            </span>
+          <?php endforeach; ?>
 
           <?php foreach ($items as $appointment): ?>
             <?php if (($appointment['kind'] ?? '') === 'busy'): ?>

@@ -67,7 +67,8 @@ final class DashboardController
         $now = new DateTimeImmutable('now');
 
         // Özel zaman günün şeklinin parçasıdır ama seans sayısına girmez.
-        $busy = [];
+        $busy    = [];
+        $timeOff = [];
         if (Rbac::can($user, 'appointment.view.all') || $user['role'] === Rbac::THERAPIST) {
             $midnight = $now->setTime(0, 0);
             $busy     = Scheduling::busyRows(
@@ -76,7 +77,17 @@ final class DashboardController
                 Rbac::can($user, 'appointment.view.all') ? null : (int) $user['id'],
                 $user
             );
+            $timeOff = Scheduling::timeOffByDay(
+                $midnight,
+                $midnight->modify('+1 day'),
+                Rbac::can($user, 'appointment.view.all') ? null : (int) $user['id'],
+                $user
+            )[$midnight->format('Y-m-d')] ?? [];
         }
+
+        $rail = Rail::build(array_merge($today, $busy), $now->setTime(0, 0), $now);
+        // İzin cetvelin penceresine göre çizilir, pencereyi kendisi belirlemez.
+        $rail['off'] = Rail::offBands($timeOff, $rail['startHour'], $rail['hours']);
 
         View::render('dashboard/index', [
             'title'    => 'Bugün',
@@ -85,7 +96,7 @@ final class DashboardController
             'today'    => $today,
             'upcoming' => $upcoming,
             'now'      => $now,
-            'rail'     => Rail::build(array_merge($today, $busy), $now->setTime(0, 0), $now),
+            'rail'     => $rail,
         ]);
     }
 }

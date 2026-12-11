@@ -203,6 +203,12 @@ girilemez. Notu yalnız terapistin kendisi görür — ekip ve yönetim “Dolu�
 şey görmez, not denetim kaydına da yazılmaz. İzinden (`time_off`) bilerek ayrı tablodur
 (`busy_times`, 015): izin uyarır, özel zaman engeller.
 
+**İzin takvimde de görünür.** Müsaitlik'te girilen izin (tatil, kongre, rapor…) Randevular'ın
+hafta, ay ve liste görünümünde ve "Bugün" cetvelinde açık kırmızı zemin olarak çizilir;
+birkaç güne yayılan izin her günde kendi dilimiyle durur. Zemin olduğu için randevular
+üstünde kalır ve tıklanabilir. Kapsam özel zamanla aynıdır (birey görmez). Gerekçeyi yalnız
+izin sahibi ve tüm müsaitliği yöneten görür; diğerleri "İzin" ve terapistin adını görür.
+
 **Uyarı (onaylanırsa geçer).** Terapistin çalışma saatleri dışı, izin aralığı, geçmiş
 tarih. Bunlar engellenmez; form uyarıyı gösterir ve kullanıcı onay kutusunu işaretleyip
 tekrar gönderirse kayıt geçer. Acil görüşme ve telafi seansı meşru ihtiyaçlardır.

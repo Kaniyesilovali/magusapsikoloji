@@ -193,7 +193,7 @@ $next = $isMonth ? $monthStart->modify('+1 month') : $rangeStart->modify('+7 day
                       // bile geçerli olan izindir. ?>
                 <?php foreach ($day['off'] as $band): ?>
                   <?php if ($band['at'] === null) { continue; } ?>
-                  <div class="rail-off at-<?= (int) $band['at'] ?> dur-<?= (int) $band['dur'] ?>"
+                  <div class="rail-off lane-1-1 at-<?= (int) $band['at'] ?> dur-<?= (int) $band['dur'] ?>"
                        title="<?= e($band['reason'] ?? 'İzin') ?>">
                     <span>İzin</span>
                     <span class="rail-off-time num"><?= e($band['label']) ?></span>

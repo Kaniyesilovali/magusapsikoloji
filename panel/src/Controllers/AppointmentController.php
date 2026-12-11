@@ -106,14 +106,18 @@ final class AppointmentController
 
         // Özel zamanlar randevularla aynı kapsamı izler. Bireyin ekranına hiç
         // gelmez: terapistin özel saati yalnız ekibin bilgisidir.
-        $busy = [];
+        $busy    = [];
+        $timeOff = [];
         if ($canAll || $actor['role'] === Rbac::THERAPIST) {
             $busyOwner = match (true) {
                 $therapistFilter > 0                  => $therapistFilter,
                 $canAll, $therapistParam === 'tumu'   => null,
                 default                               => (int) $actor['id'],
             };
-            $busy = Scheduling::busyRows($rangeStart, $rangeEnd, $busyOwner, $actor);
+            $busy    = Scheduling::busyRows($rangeStart, $rangeEnd, $busyOwner, $actor);
+            // İzin (tatil, kongre…) de aynı kapsamla gelir; randevu kaydını
+            // engellemez ama takvime bakan kişi o günü bilmeli.
+            $timeOff = Scheduling::timeOffByDay($rangeStart, $rangeEnd, $busyOwner, $actor);
         }
 
         // Gün gün grupla — boş günler de görünsün diye anahtarlar önden açılır.
@@ -143,6 +147,23 @@ final class AppointmentController
                 => substr((string) $r['starts_at'], 0, 7) === $monthStart->format('Y-m')))
             : count($rows);
 
+        // Cetvel iptalleri çizmez: iptal saati gerçekten serbest bırakır,
+        // o yüzden takvimde de yer kaplamamalı. Liste ve ay ızgarası
+        // gösterir — orada kayıt "olan biten"in dökümüdür.
+        $rail = $mode === 'hafta'
+            ? Rail::withTimeOff(
+                Rail::week(
+                    array_merge(
+                        array_values(array_filter($rows, static fn (array $r): bool => $r['status'] !== 'cancelled')),
+                        $busy
+                    ),
+                    $rangeStart,
+                    new DateTimeImmutable()
+                ),
+                $timeOff
+            )
+            : null;
+
         View::render('appointments/index', [
             'title'           => 'Randevular',
             'mode'            => $mode,
@@ -151,19 +172,8 @@ final class AppointmentController
             'rangeStart'      => $rangeStart,
             'rangeEnd'        => $rangeEnd,
             'days'            => $days,
-            // Cetvel iptalleri çizmez: iptal saati gerçekten serbest bırakır,
-            // o yüzden takvimde de yer kaplamamalı. Liste ve ay ızgarası
-            // gösterir — orada kayıt "olan biten"in dökümüdür.
-            'rail'            => $mode === 'hafta'
-                ? Rail::week(
-                    array_merge(
-                        array_values(array_filter($rows, static fn (array $r): bool => $r['status'] !== 'cancelled')),
-                        $busy
-                    ),
-                    $rangeStart,
-                    new DateTimeImmutable()
-                )
-                : null,
+            'rail'            => $rail,
+            'timeOff'         => $timeOff,
             'total'           => $total,
             'therapists'      => $canAll || $canTeam ? $this->therapistOptions() : [],
             'therapistFilter' => $therapistFilter,

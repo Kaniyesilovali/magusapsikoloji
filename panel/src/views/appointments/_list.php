@@ -5,7 +5,7 @@ use Panel\Scheduling;
  *  tek görünüm. Takvim kutusuna bir eylem çubuğu sığmadığı için kaldırılmadı.
  *  Hafta tek bir belge: yedi ayrı kart yerine gün başlıklarıyla bölünmüş
  *  sürekli bir liste. Günden güne göz kaydırmak böyle daha kolay. */
-/** @var array $days @var string $today */
+/** @var array $days @var array $timeOff @var string $today @var array $actor */
 ?>
 
 <div class="sheet">
@@ -22,7 +22,22 @@ use Panel\Scheduling;
       <?php endif; ?>
     </div>
 
-    <?php if ($items === []): ?>
+    <?php // İzin günün başlığının hemen altında: o gün yazılan randevu uyarıyla geçmişti. ?>
+    <?php foreach ($timeOff[$date] ?? [] as $off): ?>
+      <?php $offWho = (int) $off['therapist_id'] === (int) $actor['id'] ? '' : (string) $off['therapist_name']; ?>
+      <div class="px-5 py-2.5 border-b border-warm-tertiary bg-accent-soft flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span class="text-sm num w-28 shrink-0 text-accent-dark"><?= e($off['label']) ?></span>
+        <span class="flex-1 min-w-40 text-sm text-ink-muted"><?= e((string) ($off['reason'] ?? '')) ?></span>
+        <?php if ($offWho !== ''): ?>
+          <span class="text-xs text-ink-muted"><?= e($offWho) ?></span>
+        <?php endif; ?>
+        <span class="chip chip-stop">İzin</span>
+      </div>
+    <?php endforeach; ?>
+
+    <?php if ($items === [] && ($timeOff[$date] ?? []) !== []): ?>
+      <?php // Randevusuz izin günü için ayrıca "Randevu yok" yazmak gürültü olurdu. ?>
+    <?php elseif ($items === []): ?>
       <p class="px-5 py-3 text-sm text-ink-light border-b border-warm-tertiary">Randevu yok.</p>
     <?php else: ?>
       <ul class="border-b border-warm-tertiary">

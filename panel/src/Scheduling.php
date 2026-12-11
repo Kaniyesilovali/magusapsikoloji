@@ -212,6 +212,72 @@ final class Scheduling
     }
 
     /**
+     * Takvimde gösterilecek izinler (tatil, kongre, rapor…), gün gün dilimlenmiş.
+     *
+     * İzin özel zamandan farklı olarak birkaç güne yayılabilir; her gün kendi
+     * diliminde (dakika olarak) döner. İzin yalnız uyarır, engellemez — takvim
+     * bu yüzden onu kutu değil zemin olarak çizer.
+     *
+     * Gerekçe (ör. "rapor") yalnız izin sahibine ve tüm müsaitliği yönetenlere
+     * taşınır; diğerleri yalnız "İzin" görür.
+     *
+     * @param  ?int $therapistId null = tüm terapistler
+     * @return array<string, list<array{id:int, therapist_id:int, therapist_name:string, reason:?string, fromMin:int, toMin:int, allDay:bool, label:string}>>
+     */
+    public static function timeOffByDay(
+        DateTimeImmutable $from,
+        DateTimeImmutable $to,
+        ?int $therapistId,
+        array $viewer
+    ): array {
+        $sql = 'SELECT o.id, o.therapist_id, o.starts_at, o.ends_at, o.reason, t.full_name AS therapist_name
+                  FROM time_off o
+                  JOIN users t ON t.id = o.therapist_id
+                 WHERE o.starts_at < ? AND o.ends_at > ?';
+        $params = [$to->format('Y-m-d H:i:s'), $from->format('Y-m-d H:i:s')];
+        if ($therapistId !== null) {
+            $sql     .= ' AND o.therapist_id = ?';
+            $params[] = $therapistId;
+        }
+
+        $seesAll = Rbac::can($viewer, 'availability.manage.all');
+        $out     = [];
+        foreach (Db::all($sql . ' ORDER BY o.starts_at, t.full_name', $params) as $row) {
+            $start  = new DateTimeImmutable((string) $row['starts_at']);
+            $end    = new DateTimeImmutable((string) $row['ends_at']);
+            $reason = trim((string) ($row['reason'] ?? ''));
+            $own    = (int) $row['therapist_id'] === (int) $viewer['id'];
+
+            $day = max($from, $start->setTime(0, 0));
+            for (; $day < $to && $day < $end; $day = $day->modify('+1 day')) {
+                $dayEnd  = $day->modify('+1 day');
+                $fromMin = $start <= $day    ? 0       : (int) $start->format('G') * 60 + (int) $start->format('i');
+                $toMin   = $end   >= $dayEnd ? 24 * 60 : (int) $end->format('G') * 60 + (int) $end->format('i');
+                if ($toMin <= $fromMin) {
+                    continue;
+                }
+                // 00:00–23:59 formun varsayılanı: tüm gün sayılır.
+                $allDay = $fromMin === 0 && $toMin >= 24 * 60 - 1;
+
+                $out[$day->format('Y-m-d')][] = [
+                    'id'             => (int) $row['id'],
+                    'therapist_id'   => (int) $row['therapist_id'],
+                    'therapist_name' => (string) $row['therapist_name'],
+                    'reason'         => ($own || $seesAll) && $reason !== '' ? $reason : null,
+                    'fromMin'        => $fromMin,
+                    'toMin'          => $toMin,
+                    'allDay'         => $allDay,
+                    'label'          => $allDay
+                        ? 'Tüm gün'
+                        : sprintf('%02d:%02d–%02d:%02d', intdiv($fromMin, 60), $fromMin % 60, intdiv($toMin, 60), $toMin % 60),
+                ];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * Engel olmayan ama sorulması gereken durumlar.
      * @return list<string> Kullanıcıya gösterilecek uyarı metinleri.
      */

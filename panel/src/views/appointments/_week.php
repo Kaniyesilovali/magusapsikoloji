@@ -4,7 +4,7 @@ use Panel\Scheduling;
  *  Yedi sütun tek bir saat penceresini paylaşır (bkz. Rail::week), böylece
  *  aynı yatay çizgi her sütunda aynı saati gösterir. Zemine doğrudan çizilir,
  *  bir kartın içine konmaz: hafta sayfanın kendisidir. */
-/** @var array $rail @var array $days @var string $today @var bool $canCreate @var bool $canEdit */
+/** @var array $rail @var array $days @var string $today @var bool $canCreate @var bool $canEdit @var array $actor */
 
 $short = [1 => 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 $nowAt = $rail['days'][$today]['nowAt'] ?? null;
@@ -49,13 +49,18 @@ $cancelled = $total - $drawn;
         <div class="rail-now at-<?= (int) $nowAt ?>"><span><?= e(date('H:i')) ?></span></div>
       <?php endif; ?>
 
-      <?php if ($slots === []): ?>
+      <?php $hasOff = array_filter(array_column($rail['days'], 'off')) !== []; ?>
+      <?php if ($slots === [] && !$hasOff): ?>
         <p class="rail-empty">Bu hafta randevu yok.</p>
       <?php endif; ?>
 
       <div class="cal-track">
         <?php foreach ($rail['days'] as $date => $day): ?>
           <div class="cal-col <?= $date === $today ? 'is-today' : '' ?>">
+            <?php // İzin zemini önce çizilir ki randevular üstünde kalsın. ?>
+            <?php foreach ($day['off'] ?? [] as $band): ?>
+              <?php require __DIR__ . '/_off_band.php'; ?>
+            <?php endforeach; ?>
             <?php foreach ($day['slots'] as $slot): ?>
               <?php
               $row = $slot['row'];
